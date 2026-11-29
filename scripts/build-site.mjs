@@ -718,6 +718,9 @@ function photoDetailPage(locale, photo, index) {
 // ---- Commissions (/commissions): client-facing portrait and commercial pages. Content: content/commissions.mjs.
 const commissionData = content.commissions;
 const commissionRobots = commissionData.searchVisible ? undefined : "noindex, follow";
+// showCommercial: false in content/commissions.mjs holds the commercial section back (no pages, tab or link) until its content is ready.
+const showCommercial = commissionData.showCommercial !== false;
+const publishedCommissionCases = commissionData.cases.filter((entry) => showCommercial || entry.kind !== "commercial");
 
 function commissionAlt(entry, locale, index) {
   const place = text(entry.place, locale);
@@ -843,7 +846,7 @@ function commissionTabs(locale, activeKey, { isCurrentPage = true } = {}) {
   const items = [
     ["overview", l.overview, route(locale, "commissions")],
     ["portraits", l.portraits, route(locale, "commissions", "portraits")],
-    ["commercial", l.commercial, route(locale, "commissions", "commercial")]
+    ...(showCommercial ? [["commercial", l.commercial, route(locale, "commissions", "commercial")]] : [])
   ];
   const links = items.map(([key, label, href]) => {
     if (key !== activeKey) return `<a href="${href}">${label}</a>`;
@@ -898,8 +901,7 @@ function commissionsLandingPage(locale) {
       </section>
       <nav class="commission-paths" aria-label="${l.commissionTypes}">
         <a href="${route(locale, "commissions", "portraits")}"><span class="commission-path-title">${l.portraits}</span><span class="commission-path-text">${esc(text(landing.portraitsLine, locale))}</span><span class="commission-path-arrow" aria-hidden="true">→</span></a>
-        <a href="${route(locale, "commissions", "commercial")}"><span class="commission-path-title">${l.commercial}</span><span class="commission-path-text">${esc(text(landing.commercialLine, locale))}</span><span class="commission-path-arrow" aria-hidden="true">→</span></a>
-      </nav>
+${showCommercial ? `        <a href="${route(locale, "commissions", "commercial")}"><span class="commission-path-title">${l.commercial}</span><span class="commission-path-text">${esc(text(landing.commercialLine, locale))}</span><span class="commission-path-arrow" aria-hidden="true">→</span></a>\n` : ""}      </nav>
       <section class="commission-section commission-archive" aria-labelledby="commissionArchiveTitle">
         <h2 class="commission-section-title" id="commissionArchiveTitle">${l.personalWork}</h2>
         <div class="commission-archive-body">
@@ -1073,8 +1075,8 @@ for (const locale of ["zh", "en"]) {
   await writeRoute(route(locale, "rights"), rightsPage(locale));
   await writeRoute(route(locale, "commissions"), commissionsLandingPage(locale));
   await writeRoute(route(locale, "commissions", "portraits"), commissionPortraitsPage(locale));
-  await writeRoute(route(locale, "commissions", "commercial"), commissionCommercialPage(locale));
-  for (const entry of commissionData.cases) await writeRoute(commissionCaseHref(locale, entry), commissionCasePage(locale, entry));
+  if (showCommercial) await writeRoute(route(locale, "commissions", "commercial"), commissionCommercialPage(locale));
+  for (const entry of publishedCommissionCases) await writeRoute(commissionCaseHref(locale, entry), commissionCasePage(locale, entry));
   for (const [index, photo] of content.photos.entries()) await writeRoute(route(locale, "work", photo.slug), photoDetailPage(locale, photo, index));
   for (const entry of content.series) await writeRoute(route(locale, "series", entry.slug), seriesDetailPage(locale, entry));
   for (const place of content.places) await writeRoute(route(locale, "places", place.slug), placeDetailPage(locale, place));
@@ -1097,8 +1099,8 @@ for (const locale of ["zh", "en"]) {
   if (commissionData.searchVisible) {
     allRoutes.push({ path: route(locale, "commissions"), image: commissionData.imageByKey.get(commissionData.landing.cover).source });
     allRoutes.push({ path: route(locale, "commissions", "portraits"), image: commissionData.imageByKey.get(commissionData.portraits.cover).source });
-    allRoutes.push({ path: route(locale, "commissions", "commercial"), image: null });
-    for (const entry of commissionData.cases) {
+    if (showCommercial) allRoutes.push({ path: route(locale, "commissions", "commercial"), image: null });
+    for (const entry of publishedCommissionCases) {
       if (!entry.draft) allRoutes.push({ path: commissionCaseHref(locale, entry), image: entry.frames[0]?.source ?? null });
     }
   }

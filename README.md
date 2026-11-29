@@ -72,6 +72,7 @@ npx wrangler pages dev _site --ip 127.0.0.1 --port 4174
 - 中文标题要控制换行时：首页标题在 `content/site-content.mjs` 里用 `<wbr>` 标出换行位置；故事标题用 `titlePhrases` 分词组，拼起来必须和中文标题完全一致，否则构建会报错。
 - 故事正文 `body` 按段落写成数组；`excerpt` 是故事列表显示的一句话，也用作页面描述；`location` 和 `date` 显示在详情页照片下方，没有就留 `null`。`alt` 只给读屏和图片加载失败时使用，不在页面上显示。
 - 委托拍摄页 `/commissions`、`/commissions/portraits`、`/commissions/commercial` 是发给客户看的，在主导航的“委托”下，页面顶部用“概览 / 人像 / 商业”标签切换。默认不被搜索引擎收录，也不进 sitemap；想被搜到，把 `content/commissions.mjs` 里的 `searchVisible` 改成 `true`。每个案例有自己的页面（`/commissions/portraits/<id>`、`/commissions/commercial/<id>`），可以单独发给客户。加一个案例：把照片放进 `assets/commissions/`，再在 `commissionCases` 里写一段，宽高会自动读取。
+- 商业部分可以先不上线：`content/commissions.mjs` 里 `showCommercial: false` 时，不生成商业页和商业案例页，委托页上也不显示“商业”标签和入口。商业内容写好后改成 `true`。
 - 写着 `draft: true` 的案例和流程步骤是示例：没有照片时显示灰色占位框，并带“示例”标记，用来先看框架。`npm run test` 照常通过，并在 `commissionExamplePages` 里显示还有几页带示例；`npm run validate` 只要还有示例就会失败，所以示例不会被发布出去。
 - `homePhotoIds` 必须正好 9 张，顺序对应首页拼贴的九个位置，第 1、4、7 张显示得最大。
 - `styles.css` 是按时间往后叠加的，后面的段落会覆盖前面的同名规则。新增的规则加在文件末尾，并写一行注释说明用途。

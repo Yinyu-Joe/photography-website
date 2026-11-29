@@ -7,6 +7,10 @@ export const commissions = {
   // 客户的人像照片因此不会出现在图片搜索里。想被搜到时改成 true。
   searchVisible: false,
 
+  // false：商业部分先不上线。不生成商业页和商业案例页，委托页上也不显示“商业”标签和入口。
+  // 商业流程和案例写好、删掉所有 draft: true 之后改成 true。
+  showCommercial: false,
+
   base: { zh: "常驻马德里", en: "Based in Madrid" },
 
   landing: {
